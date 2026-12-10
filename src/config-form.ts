@@ -43,6 +43,10 @@ const STYLE = `
 .__dsb_cfg_row>:first-child{flex:1}
 .__dsb_cfg_unit{margin-left:6px}
 .__dsb_cfg_error{color:#c00;min-height:1.2em;margin:4px 0}
+.__dsb_cfg_popover{position:fixed;background:#fff;color:#111;border:1px solid #888;border-radius:6px;padding:8px 12px;max-width:420px;max-height:60vh;overflow:auto;box-shadow:0 4px 16px rgba(0,0,0,.4);z-index:2147483647;font:14px sans-serif;pointer-events:none}
+.__dsb_cfg_summary{margin:0}
+.__dsb_cfg_summary dt{font-weight:bold;margin-top:4px}
+.__dsb_cfg_summary dd{margin:0 0 0 12px}
 .__dsb_cfg_buttons{text-align:right}
 .__dsb_cfg_buttons button{margin-left:8px;padding:6px 16px;font:inherit}
 `;
@@ -546,4 +550,88 @@ export function showConfigDialog(schema: Schema, initial: unknown, options: Conf
 		const first = form.querySelector<HTMLElement>("input, select, textarea");
 		first?.focus();
 	});
+}
+
+function formatValue(schema: Schema, value: unknown, ctx: Context): string {
+	if(value === undefined || value === null || value === "") {
+		return "\u2014";
+	}
+	const ui = hints(schema);
+	const choices = choicesOf(schema);
+	if(choices) {
+		return choices.find((choice) => choice.value === value)?.label ?? String(value);
+	}
+	if(typeof value === "boolean") {
+		return value ? "Yes" : "No";
+	}
+	if(ui.widget === "password") {
+		return "\u2022\u2022\u2022\u2022\u2022\u2022";
+	}
+	let text: string;
+	if(schema.format === "date-time" && typeof value === "string" && !Number.isNaN(Date.parse(value))) {
+		text = new Date(value).toLocaleString();
+	} else if(Array.isArray(value)) {
+		const items = resolve(schema.items ?? {}, ctx);
+		const itemChoices = choicesOf(items, ui.labels);
+		text = value.length
+			? value.map((item) => itemChoices?.find((choice) => choice.value === item)?.label ?? (typeof item === "object" ? JSON.stringify(item) : String(item))).join(", ")
+			: "\u2014";
+	} else if(typeof value === "object") {
+		text = JSON.stringify(value);
+	} else {
+		text = String(value);
+	}
+	return ui.unit && text !== "\u2014" ? `${text} ${ui.unit}` : text;
+}
+
+function summarise(schema: Schema, value: unknown, ctx: Context, list: HTMLElement) {
+	const data = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+	for(const [name, raw] of orderedProperties(schema)) {
+		const property = resolve(raw, ctx);
+		if(hints(property).widget === "hidden") {
+			continue;
+		}
+		const propertyValue = data[name] ?? property.default;
+		list.append(el("dt", { textContent: property.title ?? name }));
+		if(schemaType(property) === "object" && property.properties) {
+			const nested = el("dl", { className: "__dsb_cfg_summary" });
+			summarise(property, propertyValue, ctx, nested);
+			list.append(el("dd", {}, nested));
+		} else {
+			list.append(el("dd", { textContent: formatValue(property, propertyValue, ctx) }));
+		}
+	}
+}
+
+// Read-only summary of a configuration, used as the generated preview.
+export function createConfigSummary(schema: Schema, value?: unknown): HTMLElement {
+	ensureStyle();
+	const ctx: Context = { root: schema, idPrefix: "", counter: { next: 0 } };
+	const root = resolve(schema, ctx);
+	const list = el("dl", { className: "__dsb_cfg_summary" });
+	if(root.properties) {
+		summarise(root, value ?? root.default, ctx, list);
+	} else {
+		list.append(el("dd", { textContent: formatValue(root, value ?? root.default, ctx) }));
+	}
+	return list;
+}
+
+let popover: HTMLElement | null = null;
+
+export function hideConfigPopover() {
+	popover?.remove();
+	popover = null;
+}
+
+// Floating panel anchored below an element.
+export function showConfigPopover(anchor: HTMLElement, content: Node | string) {
+	ensureStyle();
+	hideConfigPopover();
+	popover = el("div", { className: "__dsb_cfg_popover" }, content);
+	document.body.appendChild(popover);
+	const rect = anchor.getBoundingClientRect();
+	const left = Math.max(4, Math.min(rect.left, window.innerWidth - popover.offsetWidth - 4));
+	popover.style.left = `${left}px`;
+	popover.style.top = `${rect.bottom + 4}px`;
 }
