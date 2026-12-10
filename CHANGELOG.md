@@ -1,4 +1,7 @@
 # Changelog
+## v2.1.8
+- Add support for generated configuration UIs.
+
 ## v2.0.7
 - Replace inline manifest contract with a JSON manifest schema.
 - Add a `dsapp-pack` tool to generate `.dsapp` archives with manifests.
