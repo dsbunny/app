@@ -6,7 +6,7 @@ An app archive is a ZIP file with a root-level `manifest.json` and the app's
 assets. `AppManifestSchema` validates the JSON manifest contract, and
 `AppManifestJsonSchema` exposes its JSON Schema representation.
 
-The base manifest supplies app metadata and entry-point paths; the packer
+The base manifest supplies app metadata, entry-point paths and the supported output `resolutions` (a list of `{ width, height }`, e.g. 1920x1080 and 3840x2160); the packer
 populates `files` with SHA-256 checksums and byte sizes:
 
 ```sh

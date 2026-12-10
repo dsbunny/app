@@ -11,6 +11,10 @@ export declare const AppManifestSchema: z.ZodObject<{
         size: z.ZodNumber;
         mime: z.ZodOptional<z.ZodString>;
     }, z.core.$loose>>;
+    resolutions: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        width: z.ZodNumber;
+        height: z.ZodNumber;
+    }, z.core.$loose>>>;
     entry: z.ZodOptional<z.ZodObject<{
         web: z.ZodOptional<z.ZodString>;
         webgl: z.ZodOptional<z.ZodString>;
@@ -37,6 +41,10 @@ export declare const AppManifestBaseSchema: z.ZodObject<{
     version: z.ZodString;
     author: z.ZodString;
     license: z.ZodString;
+    resolutions: z.ZodOptional<z.ZodArray<z.ZodObject<{
+        width: z.ZodNumber;
+        height: z.ZodNumber;
+    }, z.core.$loose>>>;
     entry: z.ZodOptional<z.ZodObject<{
         web: z.ZodOptional<z.ZodString>;
         webgl: z.ZodOptional<z.ZodString>;
@@ -72,6 +80,10 @@ export declare const AppManifestJsonSchema: {
             size: z.ZodNumber;
             mime: z.ZodOptional<z.ZodString>;
         }, z.core.$loose>>;
+        resolutions: z.ZodOptional<z.ZodArray<z.ZodObject<{
+            width: z.ZodNumber;
+            height: z.ZodNumber;
+        }, z.core.$loose>>>;
         entry: z.ZodOptional<z.ZodObject<{
             web: z.ZodOptional<z.ZodString>;
             webgl: z.ZodOptional<z.ZodString>;

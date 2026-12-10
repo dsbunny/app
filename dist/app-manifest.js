@@ -6,6 +6,10 @@ const AppFileSchema = z.looseObject({
     size: z.number().int().min(0),
     mime: z.string().optional(),
 });
+const AppResolutionSchema = z.looseObject({
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+});
 export const AppManifestSchema = z.object({
     name: z.string().min(1),
     description: z.string(),
@@ -13,6 +17,8 @@ export const AppManifestSchema = z.object({
     author: z.string(),
     license: z.string(),
     files: z.record(z.string(), AppFileSchema),
+    // Output resolutions the app is designed for.
+    resolutions: z.array(AppResolutionSchema).min(1).optional(),
     entry: z.looseObject({
         web: z.string().optional(),
         webgl: z.string().optional(),
