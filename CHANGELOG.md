@@ -1,4 +1,8 @@
 # Changelog
+## v2.0.7
+- Replace inline manifest contract with a JSON manifest schema.
+- Add a `dsapp-pack` tool to generate `.dsapp` archives with manifests.
+
 ## v1.2.6
 - Split schema definitions to separate Schema suffix to resolve vsCode and tooling confusion.
 - Update _ZOD_ import again.

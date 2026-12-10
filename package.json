@@ -1,20 +1,29 @@
 {
 	"name": "@dsbunny/app",
-	"version": "1.2.6",
+	"version": "2.0.7",
+	"type": "module",
 	"main": "dist/index.js",
+	"bin": {
+		"dsapp-pack": "./dist/dsapp-pack/index.js"
+	},
 	"scripts": {
 		"build": "npm run compile",
-		"compile": "npx tsc"
+		"compile": "npx tsc -p tsconfig.json && npx tsc -p src/dsapp-pack/tsconfig.json",
+		"dsapp-pack": "node ./dist/dsapp-pack/index.js"
 	},
 	"author": "Steve-o <fnjordy@gmail.com>",
 	"license": "MIT",
 	"peerDependencies": {
 		"@ungap/event-target": "^0.2.4",
 		"three": "^0.176.0",
-		"zod": "^4.3.0"
+		"zod": "^4.6.6"
+	},
+	"dependencies": {
+		"fflate": "^0.8.3"
 	},
 	"devDependencies": {
 		"@types/three": "^0.176.0",
+		"@types/node": "^22.15.30",
 		"typescript": "^5.8.3"
 	}
 }
