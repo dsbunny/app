@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
+import { existsSync, realpathSync } from "node:fs";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { strToU8, unzipSync, zipSync } from "fflate";
 import { AppManifestBaseSchema, AppManifestSchema, } from "../app-manifest.js";
 function usage() {
@@ -103,8 +105,28 @@ export async function packApp(sourceDir, baseManifestPath, outputPath) {
     await validateArchive(archive);
     await writeFile(archiveOutput, archive);
 }
-export function validateArchive(data) {
-    const entries = unzipSync(data);
+export function validateArchive(data, limits = {}) {
+    const paths = new Set();
+    let uncompressedBytes = 0;
+    const entries = unzipSync(data, {
+        filter: (file) => {
+            if (paths.has(file.name)) {
+                throw new Error(`Duplicate archive entry: "${file.name}"`);
+            }
+            if (file.compression === 0 && file.size !== file.originalSize) {
+                throw new Error(`Invalid stored entry size: "${file.name}"`);
+            }
+            paths.add(file.name);
+            uncompressedBytes += file.originalSize;
+            if (limits.maxFiles !== undefined && paths.size > limits.maxFiles) {
+                throw new Error("Archive contains too many entries");
+            }
+            if (limits.maxUncompressedBytes !== undefined && uncompressedBytes > limits.maxUncompressedBytes) {
+                throw new Error("Archive exceeds the uncompressed size limit");
+            }
+            return true;
+        },
+    });
     if (!Object.hasOwn(entries, "manifest.json")) {
         throw new Error('Archive is missing root-level "manifest.json"');
     }
@@ -193,8 +215,11 @@ async function main() {
     await packApp(options.sourceDir, options.manifestPath, options.outputPath);
     console.log(`Created and validated ${options.outputPath}`);
 }
-main().catch((error) => {
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
-});
+if (process.argv[1] && existsSync(process.argv[1]) &&
+    realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    main().catch((error) => {
+        console.error(error instanceof Error ? error.message : String(error));
+        process.exitCode = 1;
+    });
+}
 //# sourceMappingURL=index.js.map
