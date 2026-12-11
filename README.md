@@ -53,6 +53,23 @@ Configuration preview: players show a preview while the mouse hovers over (or fo
 
 Players wire this with `resolveConfigUi()` (which also returns `preview`) and `attachConfigPreview()`.
 
+Content preview: hovering or focusing the "Load" button shows the app's preview.
+If `preview.contentPreview` is set, it names a module exporting
+`contentPreview(params)`, which returns text or a DOM node (or a promise of
+either). The module is loaded with SystemJS by the Luna player. Otherwise the
+player displays `boris-dsapp.webp`. Images in the preview are displayed at
+280×180 pixels using `object-fit: cover`. A configured preview that fails is
+reported in the browser console.
+
+The web clock, NC and NS apps, Luna NC, and the WebGL clouds2, countdown,
+dodecahedron, fog, halo, NC, net, plasma, rings and waves apps generate their
+packaged `preview.webp` with
+`pnpm run preview:capture`. Install the Playwright Chromium browser first with
+`pnpm exec playwright install chromium`. The capture uses a 1920×1080 layout
+(a 320×180 render target for WebGL), waits ten seconds after the app is ready,
+and saves a 320×180 screenshot. Rebuild the `.dsapp` after regenerating the
+preview.
+
 ## Dependency Installation
 With NodeJS package manager of choice.
 ```
